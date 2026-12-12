@@ -46,6 +46,9 @@
                     android:checked="true"
                     android:title="@string/alphabet" />
                 <item
+                    android:id="@+id/sort_my_apps"
+                    android:title="@string/best_for_me" />
+                <item
                     android:id="@+id/sort_percent"
                     android:title="@string/iconpercent" />
                 <item

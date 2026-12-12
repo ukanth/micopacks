@@ -5,6 +5,14 @@ import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.ViewModel;
 
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Set;
+import java.util.Collections;
+
+import dev.ukanth.iconmgr.iconpack.AppFilterCache;
+import dev.ukanth.iconmgr.iconpack.InstalledApps;
+import dev.ukanth.iconmgr.util.PackageComparator;
 
 import dev.ukanth.iconmgr.dao.ApplyEvent;
 import dev.ukanth.iconmgr.dao.IPObj;
@@ -29,7 +37,9 @@ public class MainViewModel extends ViewModel {
     private PackListFilter.Scope scope = PackListFilter.Scope.ALL;
 
     public MainViewModel() {
-        visiblePacks.addSource(allPacks, packs -> recompute());
+        visiblePacks.addSource(allPacks, packs -> {
+            refreshMyApps();
+        });
         lastApplied.addSource(allPacks, packs -> recomputeLastApplied());
         lastApplied.addSource(recentApplies, applies -> recomputeLastApplied());
     }
@@ -128,13 +138,55 @@ public class MainViewModel extends ViewModel {
         return null;
     }
 
+    private int generation;
+    private Map<String, Integer> matches = Collections.emptyMap();
+    private int selectedCount;
+
+    public Map<String, Integer> getMatches() {
+        return matches;
+    }
+
+    public int getSelectedCount() {
+        return selectedCount;
+    }
+
+    public void refreshMyApps() {
+        int request = ++generation;
+        Set<String> selected = Prefs.myApps();
+        List<IPObj> packs = allPacks.getValue();
+        if (selected.isEmpty()) {
+            matches = Collections.emptyMap();
+            selectedCount = 0;
+            if (PackageComparator.BY_MY_APPS.equals(sortKey)) setSortKey(PackageComparator.BY_COVERAGE);
+            else recompute();
+            return;
+        }
+        if (packs == null) return;
+        recompute();
+        App app = App.getInstance();
+        app.getBackgroundExecutor().execute(() -> {
+            selected.retainAll(InstalledApps.current().getComponents());
+            Map<String, Integer> result = new HashMap<>();
+            for (IPObj pack : packs) {
+                String pkg = pack.getIconPkg();
+                result.put(pkg, selected.size() - AppFilterCache.get(app, pkg).countMissing(selected));
+            }
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (request != generation) return;
+                matches = result;
+                selectedCount = selected.size();
+                recompute();
+            });
+        });
+    }
+
     private void recompute() {
         List<IPObj> packs = allPacks.getValue();
         if (packs == null) {
             // the DB hasn't answered yet; leave the list unset so no empty state flashes
             return;
         }
-        visiblePacks.setValue(PackListFilter.apply(packs, query, sortKey, favoritesFirst, scope, System.currentTimeMillis()));
+        visiblePacks.setValue(PackListFilter.apply(packs, query, sortKey, favoritesFirst, scope, System.currentTimeMillis(), matches));
     }
 
     private void recomputeLastApplied() {

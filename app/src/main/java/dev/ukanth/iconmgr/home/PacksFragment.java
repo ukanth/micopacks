@@ -124,6 +124,16 @@ public class PacksFragment extends Fragment implements PackRowAdapter.Listener, 
                 return sortBy(item, PackageComparator.BY_ICON_COUNT);
             } else if (id == R.id.sort_size) {
                 return sortBy(item, PackageComparator.BY_SIZE);
+            } else if (id == R.id.sort_my_apps) {
+                if (viewModel.getSelectedCount() == 0) {
+                    MyAppsDialog picker = new MyAppsDialog();
+                    Bundle args = new Bundle();
+                    args.putBoolean("sort", true);
+                    picker.setArguments(args);
+                    picker.show(getParentFragmentManager(), "my_apps");
+                    return true;
+                }
+                return sortBy(item, PackageComparator.BY_MY_APPS);
             } else if (id == R.id.sort_percent) {
                 return sortBy(item, PackageComparator.BY_COVERAGE);
             } else if (id == R.id.author_name) {
@@ -156,6 +166,7 @@ public class PacksFragment extends Fragment implements PackRowAdapter.Listener, 
         swipe.setOnRefreshListener(() -> viewModel.refresh(false));
 
         viewModel.getVisiblePacks().observe(getViewLifecycleOwner(), packs -> {
+            adapter.setMyApps(viewModel.getMatches(), viewModel.getSelectedCount());
             adapter.submitList(packs);
             updateEmptyState();
         });
@@ -331,6 +342,8 @@ public class PacksFragment extends Fragment implements PackRowAdapter.Listener, 
                 return menu.findItem(R.id.sort_count);
             case PackageComparator.BY_SIZE:
                 return menu.findItem(R.id.sort_size);
+            case PackageComparator.BY_MY_APPS:
+                return menu.findItem(R.id.sort_my_apps);
             case PackageComparator.BY_COVERAGE:
                 return menu.findItem(R.id.sort_percent);
             case PackageComparator.BY_AUTHOR:

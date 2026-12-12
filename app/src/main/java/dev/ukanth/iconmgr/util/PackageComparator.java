@@ -20,6 +20,8 @@ public class PackageComparator implements Comparator<IPObj> {
     public static final String BY_COVERAGE = "s4";
     public static final String BY_AUTHOR = "s5";
 
+    public static final String BY_MY_APPS = "s6";
+
     private final String sortKey;
 
     public PackageComparator(String sortKey) {

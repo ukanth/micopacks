@@ -93,6 +93,16 @@ public class Prefs {
         return prefs.getBoolean(IS_FIRST_TIME, true);
     }
 
+    public static java.util.Set<String> myApps() {
+        return new java.util.HashSet<>(PreferenceManager.getDefaultSharedPreferences(App.getContext())
+                .getStringSet("my_apps", java.util.Collections.emptySet()));
+    }
+
+    public static void setMyApps(java.util.Set<String> components) {
+        PreferenceManager.getDefaultSharedPreferences(App.getContext()).edit()
+                .putStringSet("my_apps", components).apply();
+    }
+
     public static String sortBy() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(App.getContext());
         return prefs.getString(SORT_BY, "s0");

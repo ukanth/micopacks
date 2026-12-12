@@ -29,6 +29,11 @@ public final class PackListFilter {
 
     public static List<IPObj> apply(List<IPObj> packs, String query, String sortKey, boolean favoritesFirst,
                                     Scope scope, long now) {
+        return apply(packs, query, sortKey, favoritesFirst, scope, now, Collections.emptyMap());
+    }
+
+    public static List<IPObj> apply(List<IPObj> packs, String query, String sortKey, boolean favoritesFirst,
+                                    Scope scope, long now, java.util.Map<String, Integer> matches) {
         if (packs == null) {
             return Collections.emptyList();
         }
@@ -42,6 +47,11 @@ public final class PackListFilter {
             }
         }
         Comparator<IPObj> order = new PackageComparator(sortKey);
+        if (PackageComparator.BY_MY_APPS.equals(sortKey)) {
+            Comparator<IPObj> personal = (a, b) -> Integer.compare(
+                    matches.getOrDefault(b.getIconPkg(), 0), matches.getOrDefault(a.getIconPkg(), 0));
+            order = personal.thenComparing(new PackageComparator(PackageComparator.BY_COVERAGE));
+        }
         if (favoritesFirst) {
             Comparator<IPObj> favorites = (a, b) -> Boolean.compare(b.isFavorite(), a.isFavorite());
             order = favorites.thenComparing(order);

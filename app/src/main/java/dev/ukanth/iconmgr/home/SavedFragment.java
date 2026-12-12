@@ -46,6 +46,9 @@ public class SavedFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        View myApps = view.findViewById(R.id.my_apps);
+        myApps.setVisibility(View.VISIBLE);
+        myApps.setOnClickListener(v -> new MyAppsDialog().show(getParentFragmentManager(), "my_apps"));
         empty = view.findViewById(R.id.list_empty);
         empty.setText(R.string.saved_empty);
         RecyclerView list = view.findViewById(R.id.list);

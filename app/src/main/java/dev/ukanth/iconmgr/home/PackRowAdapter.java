@@ -119,13 +119,28 @@ public class PackRowAdapter extends ListAdapter<IPObj, PackRowAdapter.Holder> {
         return position >= 0 && position < getItemCount() ? getItem(position) : null;
     }
 
+    private java.util.Map<String, Integer> matches = java.util.Collections.emptyMap();
+    private int selectedCount;
+
+    void setMyApps(java.util.Map<String, Integer> matches, int count) {
+        if (this.matches.equals(matches) && selectedCount == count) return;
+        this.matches = matches;
+        selectedCount = count;
+        notifyItemRangeChanged(0, getItemCount());
+    }
+
     /** "76% of your apps · 14,381", or just the icon count before coverage is known. */
     public String metaFor(Context ctx, IPObj pack) {
         String count = NumberFormat.getIntegerInstance().format(pack.getTotal());
         int coverage = installed > 0 ? InstalledApps.coveragePercent(installed, pack.getMissed()) : -1;
-        return coverage >= 0
+        String overall = coverage >= 0
                 ? ctx.getString(R.string.row_meta, coverage, count)
                 : ctx.getString(R.string.meta_icons, count);
+        Integer covered = matches.get(pack.getIconPkg());
+        if (selectedCount == 0 || covered == null) return overall;
+        int percent = covered * 100 / selectedCount;
+        return overall + "\n" + ctx.getString(covered == selectedCount
+                ? R.string.my_apps_full : R.string.my_apps_meta, percent, covered, selectedCount);
     }
 
     final class Holder extends RecyclerView.ViewHolder {

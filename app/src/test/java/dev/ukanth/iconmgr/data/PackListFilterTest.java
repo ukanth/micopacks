@@ -43,6 +43,16 @@ public class PackListFilterTest {
     }
 
     @Test
+    public void personalMatchesRankFirstThenOverallCoverage() {
+        java.util.Map<String, Integer> matches = new java.util.HashMap<>();
+        matches.put(lines.getIconPkg(), 2);
+        matches.put(delta.getIconPkg(), 1);
+        matches.put(nexa.getIconPkg(), 1);
+        assertEquals(Arrays.asList("Lines Free", "Delta", "Nexa"), names(PackListFilter.apply(
+                all(), "", PackageComparator.BY_MY_APPS, false, PackListFilter.Scope.ALL, 0, matches)));
+    }
+
+    @Test
     public void noMatchGivesEmptyList() {
         // the old filter fell back to showing every pack
         assertTrue(PackListFilter.apply(all(), "zzz", PackageComparator.BY_NAME, false).isEmpty());
