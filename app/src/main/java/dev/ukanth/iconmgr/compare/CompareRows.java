@@ -40,7 +40,8 @@ final class CompareRows extends ListAdapter<Comparison.Row, CompareRows.Holder> 
 
             @Override
             public boolean areContentsTheSame(@NonNull Comparison.Row a, @NonNull Comparison.Row b) {
-                return a == b;
+                return a.label.equals(b.label) && a.personal == b.personal
+                        && java.util.Arrays.equals(a.icons, b.icons);
             }
         });
         this.packs = packs;

@@ -8,15 +8,13 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.util.LruCache;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.webkit.MimeTypeMap;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
@@ -50,6 +48,12 @@ public class MainActivity extends AppCompatActivity {
 
     private BottomNavigationView bottomNav;
     private int currentTab = R.id.nav_packs;
+    private final OnBackPressedCallback returnToPacks = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            bottomNav.setSelectedItemId(R.id.nav_packs);
+        }
+    };
 
     public static void setReloadTheme(boolean reloadTheme) {
         MainActivity.reloadTheme = reloadTheme;
@@ -72,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
             currentTab = R.id.nav_history;
         }
         bottomNav = findViewById(R.id.bottom_nav);
+        getOnBackPressedDispatcher().addCallback(this, returnToPacks);
         bottomNav.setOnItemSelectedListener(item -> {
             showTab(item.getItemId());
             return true;
@@ -103,6 +108,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void showTab(int tabId) {
         currentTab = tabId;
+        returnToPacks.setEnabled(tabId != R.id.nav_packs);
         FragmentManager fm = getSupportFragmentManager();
         FragmentTransaction tx = fm.beginTransaction();
         String tag = tagFor(tabId);
@@ -141,16 +147,6 @@ public class MainActivity extends AppCompatActivity {
         int title = tabId == R.id.nav_icons ? R.string.nav_icons : tabId == R.id.nav_saved ? R.string.nav_saved : R.string.nav_history;
         bar.setTitle(title);
         bar.setSubtitle(null);
-    }
-
-    @Override
-    public void onBackPressed() {
-        // back from another tab returns to Packs before leaving the app
-        if (currentTab != R.id.nav_packs) {
-            bottomNav.setSelectedItemId(R.id.nav_packs);
-            return;
-        }
-        super.onBackPressed();
     }
 
     @Override
@@ -213,101 +209,75 @@ public class MainActivity extends AppCompatActivity {
     /** "Share" from the Packs tab: renders the list into one image and shares it. */
     public void shareListScreenshot(RecyclerView list) {
         Toast.makeText(getApplicationContext(), getString(R.string.generating), Toast.LENGTH_LONG).show();
-        new Thread(() -> shareBitmap(getScreenshotFromRecyclerView(list), System.currentTimeMillis() + "")).start();
+        Bitmap image = renderList(list);
+        if (image == null) {
+            shareFailed();
+            return;
+        }
+        App.getInstance().getBackgroundExecutor().execute(() -> {
+            try {
+                File file = File.createTempFile("micopacks-", ".png", getExternalCacheDir());
+                try (FileOutputStream out = new FileOutputStream(file)) {
+                    if (!image.compress(Bitmap.CompressFormat.PNG, 100, out)) throw new java.io.IOException();
+                }
+                Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".dev.ukanth.iconmgr.provider", file);
+                Intent share = new Intent(Intent.ACTION_SEND).setType("image/png")
+                        .putExtra(Intent.EXTRA_STREAM, uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) startActivity(Intent.createChooser(share, null));
+                });
+            } catch (java.io.IOException | IllegalArgumentException e) {
+                runOnUiThread(this::shareFailed);
+            } finally {
+                image.recycle();
+            }
+        });
     }
 
-    private void shareBitmap(Bitmap src, String fileName) {
-        try {
-
-            if (src != null) {
-                int w = src.getWidth();
-                int h = src.getHeight();
-                Bitmap result = Bitmap.createBitmap(w, h, src.getConfig());
-                Canvas canvas = new Canvas(result);
-                canvas.drawBitmap(src, 0, 0, null);
-                Paint paint = new Paint();
-                paint.setColor(Color.YELLOW);
-                paint.setTextSize(50);
-                paint.setAntiAlias(true);
-                canvas.drawText("Micopacks", 400, 60, paint);
-
-                File file = new File(getExternalCacheDir(), fileName + ".png");
-                FileOutputStream fOut = new FileOutputStream(file);
-                result.compress(Bitmap.CompressFormat.PNG, 100, fOut);
-                fOut.flush();
-                fOut.close();
-                file.setReadable(true, false);
-                Uri contentUri = FileProvider.getUriForFile(getApplicationContext(), getApplicationContext().getPackageName() + ".dev.ukanth.iconmgr.provider", file);
-                //Uri fileUri = FileProvider.getUriForFile(getApplicationContext(), getApplicationContext().getApplicationContext().getPackageName() + ".GenericFileProvider", file.getAbsoluteFile());
-                final Intent intent = new Intent(android.content.Intent.ACTION_SEND);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                MimeTypeMap mime = MimeTypeMap.getSingleton();
-                String ext = file.getName().substring(file.getName().lastIndexOf(".") + 1);
-                String type = mime.getMimeTypeFromExtension(ext);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    //Uri contentUri = FileProvider.getUriForFile(getApplicationContext(), getApplicationContext().getPackageName() + ".dev.ukanth.iconmgr.provider", file);
-                    intent.setDataAndType(contentUri, type);
-                } else {
-                    intent.setDataAndType(Uri.fromFile(file), type);
-                }
-
-                intent.putExtra(Intent.EXTRA_STREAM, contentUri);
-                intent.setType("image/png");
-                startActivity(intent);
-            } else {
-
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            runOnUiThread(() -> Toast.makeText(getApplicationContext(), getApplicationContext().getResources().getString(R.string.unable_screenshot), Toast.LENGTH_SHORT).show());
-        }
+    private void shareFailed() {
+        Toast.makeText(this, R.string.unable_screenshot, Toast.LENGTH_SHORT).show();
     }
 
+    /** Bind and draw views on the UI thread. Keep just one output bitmap for the full list. */
+    @androidx.annotation.UiThread
+    private Bitmap renderList(RecyclerView view) {
+        RecyclerView.Adapter<?> adapter = view.getAdapter();
+        int width = view.getWidth();
+        if (adapter == null || width == 0) return null;
+        return drawRows(view, adapter, width);
+    }
 
-    public Bitmap getScreenshotFromRecyclerView(RecyclerView view) {
-        Bitmap bigBitmap = null;
-        try {
-
-            RecyclerView.Adapter adapter = view.getAdapter();
-
-            if (adapter != null) {
-                int size = adapter.getItemCount();
-                int height = 0;
-                Paint paint = new Paint();
-                int iHeight = 0;
-                final int maxMemory = (int) (Runtime.getRuntime().maxMemory() / 1024);
-                final int cacheSize = maxMemory / 8;
-                LruCache<String, Bitmap> bitmaCache = new LruCache<>(cacheSize);
-                for (int i = 0; i < size; i++) {
-                    RecyclerView.ViewHolder holder = adapter.createViewHolder(view, adapter.getItemViewType(i));
-                    adapter.onBindViewHolder(holder, i);
-                    holder.itemView.measure(View.MeasureSpec.makeMeasureSpec(view.getWidth(), View.MeasureSpec.EXACTLY),
-                            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-                    holder.itemView.layout(0, 0, holder.itemView.getMeasuredWidth(), holder.itemView.getMeasuredHeight());
-                    holder.itemView.setDrawingCacheEnabled(true);
-                    holder.itemView.buildDrawingCache();
-                    Bitmap drawingCache = holder.itemView.getDrawingCache();
-                    if (drawingCache != null) {
-                        bitmaCache.put(String.valueOf(i), drawingCache);
-                    }
-                    height += holder.itemView.getMeasuredHeight();
-                }
-                bigBitmap = Bitmap.createBitmap(view.getMeasuredWidth(), height, Bitmap.Config.ARGB_8888);
-                Canvas bigCanvas = new Canvas(bigBitmap);
-                bigCanvas.drawColor(Color.BLACK);
-                for (int i = 0; i < size; i++) {
-                    Bitmap bitmap = bitmaCache.get(String.valueOf(i));
-                    bigCanvas.drawBitmap(bitmap, 0f, iHeight, paint);
-                    iHeight += bitmap.getHeight();
-                    bitmap.recycle();
-                }
-
-            }
-        } catch (OutOfMemoryError | IllegalArgumentException outOfMemoryError) {
-            runOnUiThread(() -> Toast.makeText(getApplicationContext(), getApplicationContext().getResources().getString(R.string.unable_screenshot), Toast.LENGTH_SHORT).show());
+    private <T extends RecyclerView.ViewHolder> Bitmap drawRows(RecyclerView view,
+                                                               RecyclerView.Adapter<T> adapter, int width) {
+        java.util.List<View> rows = new java.util.ArrayList<>();
+        int height = 0;
+        for (int i = 0; i < adapter.getItemCount(); i++) {
+            T holder = adapter.createViewHolder(view, adapter.getItemViewType(i));
+            adapter.bindViewHolder(holder, i);
+            View row = holder.itemView;
+            row.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            row.layout(0, 0, width, row.getMeasuredHeight());
+            rows.add(row);
+            height += row.getHeight();
         }
-        return bigBitmap;
+        if (height == 0) return null;
+        // Downscale long lists to keep the bitmap below one eighth of the app heap.
+        float scale = (float) Math.min(1, Math.sqrt(Runtime.getRuntime().maxMemory() / (32.0 * width * height)));
+        Bitmap image = Bitmap.createBitmap(Math.max(1, Math.round(width * scale)),
+                Math.max(1, Math.round(height * scale)), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(image);
+        canvas.scale(scale, scale);
+        canvas.drawColor(Color.BLACK);
+        for (View row : rows) {
+            row.draw(canvas);
+            canvas.translate(0, row.getHeight());
+        }
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Color.YELLOW);
+        paint.setTextSize(50);
+        canvas.drawText("Micopacks", 400, 60 - height, paint);
+        return image;
     }
 }

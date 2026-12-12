@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
 
     <attr format="color" name="textColorSecondary"/>
     <attr format="color" name="statChipBackground"/>
@@ -40,7 +40,7 @@
         <!-- Android 14 and older draw a coloured status bar; match the surface app bar
              (Android 15+ is edge-to-edge and ignores this) -->
         <item name="android:statusBarColor">?attr/colorSurfaceContainer</item>
-        <item name="android:windowLightStatusBar" tools:targetApi="m">@bool/light_system_bars</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
     </style>
 
     <style name="AppPreference.Switch" parent="@style/Preference.SwitchPreferenceCompat.Material">

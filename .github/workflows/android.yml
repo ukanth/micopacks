@@ -1,36 +1,28 @@
 name: Android CI
 
 on:
-   workflow_dispatch :
-   schedule :
+  workflow_dispatch:
+  schedule:
     - cron: '0 0 * * *'
-   push:
-      branches: [ main ]
-   pull_request:
-    branches: [ main ]
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v2
-    - name: set up JDK
-      uses: actions/setup-java@v1
-      with:
-        java-version: 11
-        
-  #  Default gardle settings are sufficient. Can be used for custom gradle setting
-  #  - name: Copy CI gradle.properties
-  #   run: mkdir -p ~/.gradle ; cp .github/ci-gradle.properties ~/.gradle/gradle.properties
-      
-    - name: Build with Gradle
-      run: ./gradlew build
-      
-#     - name: Upload apk
-#       uses:  actions/upload-artifact@v2
-#       with:
-#        name: debug-apk
-#        path: app/build/outputs/apk/debug/app-debug.apk
-#  Used for uploading generated apk for future use
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+      - name: Build and test
+        run: ./gradlew build assembleDebugAndroidTest

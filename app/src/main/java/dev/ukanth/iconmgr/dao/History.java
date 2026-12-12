@@ -44,6 +44,7 @@ public class History {
     private String additional;
 
 
+    @androidx.room.Ignore
     public History(String iconPkg, @NonNull String iconName, String iconType, long installTime, long uninstallTime, int total, int missed, String additional) {
         this.iconPkg = iconPkg;
         this.iconName = iconName;

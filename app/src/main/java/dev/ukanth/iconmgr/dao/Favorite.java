@@ -36,6 +36,7 @@ public class Favorite {
     @ColumnInfo(name = "Icontitle")
     private String Icontitle;
 
+    @androidx.room.Ignore
     public Favorite(String iconPkg, @NonNull String iconName,  String Icontitle , byte[] iconImageData) {
         this.iconPkg = iconPkg;
         this.iconName = iconName;

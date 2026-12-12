@@ -105,19 +105,14 @@ public class LocaleEdit extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(final MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                finish();
-                return true;
-            case R.id.twofortyfouram_locale_menu_dontsave:
-                mIsCancelled = true;
-                finish();
-                return true;
-            case R.id.twofortyfouram_locale_menu_save:
-                finish();
-                return true;
+        int id = item.getItemId();
+        if (id == R.id.twofortyfouram_locale_menu_dontsave) {
+            mIsCancelled = true;
+        } else if (id != android.R.id.home && id != R.id.twofortyfouram_locale_menu_save) {
+            return super.onOptionsItemSelected(item);
         }
-        return super.onOptionsItemSelected(item);
+        finish();
+        return true;
     }
 
 
