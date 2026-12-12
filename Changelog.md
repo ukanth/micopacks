@@ -1,3 +1,18 @@
+Version 6.5.0 (2026-12-12)
+
+## New Features
+* Choose My Apps in Saved and sort packs by Best for me to see which packs cover the apps you use most.
+* Tap a missing app to find exact matches and similar icons in other installed packs.
+* Compare two or three packs side by side and filter by My Apps, missing icons or coverage differences.
+* See which apps gained or lost coverage after a pack update in History. Optional notifications alert you to coverage changes.
+* Try a home screen layout with your own wallpaper, apps and dock. Swipe between packs without changing your launcher.
+* Export a JSON backup from Settings. Review the contents before merging or replacing your setup.
+
+## Compatibility
+* Requires Android 6.0 (API 23) or newer. Android 5.x devices can continue using the previous version.
+* Targets Android 17 (API 37). Back navigation returns to Packs from other tabs.
+* Builds use JDK 17, Gradle 9.9.4 and Android Gradle Plugin 9.5.3.
+
 Version 6.0.0 (2026-10-12)
 
 ## New Features

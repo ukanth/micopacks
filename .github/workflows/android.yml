@@ -23,6 +23,8 @@ jobs:
           java-version: '17'
           cache: gradle
       - name: Install Android SDK
-        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
       - name: Build and test
         run: ./gradlew build assembleDebugAndroidTest
