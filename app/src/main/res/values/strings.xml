@@ -235,4 +235,14 @@
     <string name="best_for_me">Best for me</string>
     <string name="my_apps_meta">My Apps · %1$d%% (%2$d/%3$d)</string>
     <string name="my_apps_full">✓ My Apps · %1$d%% (%2$d/%3$d)</string>
+    <string name="replacement_title">Replace %1$s icon</string>
+    <string name="replacement_loading">Searching other packs…</string>
+    <string name="replacement_counts">Exact matches (%1$d) · Similar icons (%2$d)</string>
+    <string name="replacement_exact">Exact match</string>
+    <string name="replacement_similar">Similar</string>
+    <string name="replacement_empty">No matches in other packs. Try a different name in the Icons tab.</string>
+    <string name="replacement_unavailable">This icon is no longer available.</string>
+    <string name="replacement_stock">Tap an icon to save or favourite it. To use it on your home screen, choose a launcher with individual icon editing.</string>
+    <string name="replacement_nova">Save the icon, then long-press the app in Nova, choose Edit, tap its icon and select the saved image.</string>
+    <string name="replacement_help">Save the icon, then long-press the app on your home screen. If your launcher supports editing icons, select the saved image.</string>
 </resources>

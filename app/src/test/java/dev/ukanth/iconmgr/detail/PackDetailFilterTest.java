@@ -14,7 +14,7 @@ public class PackDetailFilterTest {
     private final List<IconItem> items = Arrays.asList(
             IconItem.packIcon("WhatsApp", "whatsapp", "com.whatsapp"),
             IconItem.packIcon("Google Maps", "maps", "com.google.android.apps.maps"),
-            IconItem.missingApp("Revolut", "com.revolut.revolut"));
+            IconItem.missingApp("Revolut", "com.revolut.revolut", "com.revolut.revolut/Main"));
 
     @Test
     public void blankQueryReturnsSameList() {
@@ -39,7 +39,7 @@ public class PackDetailFilterTest {
     @Test
     public void keysSeparatePackIconsFromApps() {
         IconItem icon = IconItem.packIcon("Revolut", "revolut", "com.revolut.revolut");
-        IconItem app = IconItem.missingApp("Revolut", "com.revolut.revolut");
+        IconItem app = IconItem.missingApp("Revolut", "com.revolut.revolut", "com.revolut.revolut/Main");
         assertTrue(!icon.key().equals(app.key()));
     }
 }

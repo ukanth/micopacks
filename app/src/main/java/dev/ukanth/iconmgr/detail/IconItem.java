@@ -32,8 +32,13 @@ public final class IconItem {
     @Nullable
     public final String packPackage;
 
+    /** Exact launcher activity for a missing app, in appfilter format. */
+    @Nullable
+    public final String component;
+
     private IconItem(@NonNull Kind kind, @NonNull String title, @Nullable String drawable, @Nullable String appPackage,
-                     @Nullable String packPackage) {
+                     @Nullable String packPackage, @Nullable String component) {
+        this.component = component;
         this.kind = kind;
         this.title = title;
         this.drawable = drawable;
@@ -42,21 +47,25 @@ public final class IconItem {
     }
 
     public static IconItem packIcon(String title, String drawable, @Nullable String appPackage) {
-        return new IconItem(Kind.PACK_ICON, title, drawable, appPackage, null);
+        return new IconItem(Kind.PACK_ICON, title, drawable, appPackage, null, null);
     }
 
     /** A drawable from a specific pack, for grids showing several packs. */
     public static IconItem fromPack(String packPackage, String drawable) {
-        return new IconItem(Kind.PACK_ICON, drawable, drawable, null, packPackage);
+        return new IconItem(Kind.PACK_ICON, drawable, drawable, null, packPackage, null);
     }
 
-    public static IconItem missingApp(String label, String appPackage) {
-        return new IconItem(Kind.MISSING_APP, label, null, appPackage, null);
+    public static IconItem replacement(String packPackage, String drawable, String packName) {
+        return new IconItem(Kind.PACK_ICON, packName, drawable, null, packPackage, null);
+    }
+
+    public static IconItem missingApp(String label, String appPackage, String component) {
+        return new IconItem(Kind.MISSING_APP, label, null, appPackage, null, component);
     }
 
     /** Stable identity for DiffUtil and the bitmap cache. */
     public String key() {
-        return kind == Kind.PACK_ICON ? "d:" + packPackage + ":" + drawable + ":" + appPackage : "a:" + appPackage;
+        return kind == Kind.PACK_ICON ? "d:" + packPackage + ":" + drawable + ":" + appPackage : "a:" + component;
     }
 
     @Override
@@ -66,11 +75,11 @@ public final class IconItem {
         IconItem other = (IconItem) o;
         return kind == other.kind && title.equals(other.title)
                 && Objects.equals(drawable, other.drawable) && Objects.equals(appPackage, other.appPackage)
-                && Objects.equals(packPackage, other.packPackage);
+                && Objects.equals(packPackage, other.packPackage) && Objects.equals(component, other.component);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(kind, title, drawable, appPackage, packPackage);
+        return Objects.hash(kind, title, drawable, appPackage, packPackage, component);
     }
 }

@@ -280,7 +280,8 @@ public class PackDetailActivity extends AppCompatActivity {
         if (item.kind == IconItem.Kind.MISSING_APP) {
             String subtitle = getString(Prefs.isAutoThemingEnabled() ? R.string.missing_subtitle_preview
                     : R.string.missing_subtitle, packName);
-            IconSheet.show(this, bitmap, item.title, subtitle, viewModel.getPackageName(), packName, null);
+            ReplacementDialog.create(item, viewModel.getPackageName(), subtitle, bitmap)
+                    .show(getSupportFragmentManager(), "replacements");
         } else {
             // "Your apps" shows the app label; the drawable name is useful for icon requests
             String subtitle = item.title.equals(item.drawable) ? packName : item.drawable + " · " + packName;

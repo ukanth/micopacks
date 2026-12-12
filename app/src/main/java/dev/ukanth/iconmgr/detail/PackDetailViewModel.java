@@ -89,7 +89,7 @@ public class PackDetailViewModel extends ViewModel {
                 if (drawable != null) {
                     yours.add(IconItem.packIcon(label, drawable, appPackage));
                 } else {
-                    missing.add(IconItem.missingApp(label, appPackage));
+                    missing.add(IconItem.missingApp(label, appPackage, component));
                 }
             }
             Collections.sort(yours, BY_TITLE);
