@@ -68,6 +68,9 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState != null) {
             currentTab = savedInstanceState.getInt(STATE_TAB, R.id.nav_packs);
         }
+        if (savedInstanceState == null && getIntent().getBooleanExtra("show_updates", false)) {
+            currentTab = R.id.nav_history;
+        }
         bottomNav = findViewById(R.id.bottom_nav);
         bottomNav.setOnItemSelectedListener(item -> {
             showTab(item.getItemId());
@@ -81,6 +84,14 @@ public class MainActivity extends AppCompatActivity {
 
         if (savedInstanceState == null) {
             new ViewModelProvider(this).get(MainViewModel.class).refresh(false);
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.getBooleanExtra("show_updates", false)) {
+            bottomNav.setSelectedItemId(R.id.nav_history);
         }
     }
 

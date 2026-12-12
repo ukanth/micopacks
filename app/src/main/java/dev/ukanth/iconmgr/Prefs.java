@@ -17,6 +17,7 @@ public class Prefs {
     public static final String THEME_SYSTEM = "system";
     public static final String THEME_LIGHT = "light";
     public static final String THEME_DARK = "dark";
+    public static final String NOTIFY_UPDATES = "notify_updates";
     public static final String NOTIFY = "notify_install";
     public static final String ROOT_TASKER = "use_root_tasker";
     public static final String LIST_COL = "preview_col";

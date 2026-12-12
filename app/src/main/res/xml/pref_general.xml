@@ -24,6 +24,13 @@
         app:iconSpaceReserved="false" />
 
 
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:key="notify_updates"
+        android:title="@string/notify_updates"
+        android:summary="@string/notify_updates_description"
+        app:iconSpaceReserved="false" />
+
     <PreferenceCategory
         android:title="@string/pref_packs_list"
         app:iconSpaceReserved="false">

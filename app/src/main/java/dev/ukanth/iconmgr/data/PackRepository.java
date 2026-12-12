@@ -27,6 +27,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import dev.ukanth.iconmgr.App;
 import dev.ukanth.iconmgr.IconPackUtil;
+import dev.ukanth.iconmgr.Prefs;
+import dev.ukanth.iconmgr.dao.PackSnapshot;
+import dev.ukanth.iconmgr.dao.PackUpdate;
 import dev.ukanth.iconmgr.dao.History;
 import dev.ukanth.iconmgr.dao.HistoryDao;
 import dev.ukanth.iconmgr.dao.IPObj;
@@ -168,6 +171,11 @@ public final class PackRepository {
             }
 
             PackageManager pm = context.getPackageManager();
+            Map<String, PackSnapshot> snapshots = new HashMap<>();
+            for (PackSnapshot snapshot : historyDao.snapshots()) {
+                snapshots.put(snapshot.packPkg, snapshot);
+            }
+            Set<String> personal = Prefs.myApps();
             List<Future<IPObj>> reindexed = new ArrayList<>();
             int coverageUpdates = 0;
             for (String pkg : installedPacks) {
@@ -181,10 +189,16 @@ public final class PackRepository {
                 if (force || current == null || current.getVersionCode() == 0
                         || current.getVersionCode() != versionCode) {
                     reindexed.add(indexExecutor.submit(() -> index(pkg, current, apps)));
-                } else if (current.getAppsHash() != apps.getHash()) {
+                } else {
+                    PackSnapshot previous = snapshots.get(pkg);
+                    if (current.getAppsHash() == apps.getHash() && previous != null
+                            && previous.versionCode == versionCode && previous.appsHash == apps.getHash()) {
+                        continue;
+                    }
                     // apps were installed/removed: only coverage changed, which is a set lookup now
                     AppFilter filter = AppFilterCache.get(context, pkg);
                     packDao.updateCoverage(pkg, filter.countMissing(apps.getComponents()), apps.getHash());
+                    trackUpdate(current, previous, apps, filter, personal);
                     coverageUpdates++;
                 }
             }
@@ -192,6 +206,8 @@ public final class PackRepository {
                 IPObj pack = future.get();
                 if (pack != null) {
                     packDao.upsert(pack);
+                    String pkg = pack.getIconPkg();
+                    trackUpdate(pack, snapshots.get(pkg), apps, AppFilterCache.get(context, pkg), personal);
                 }
             }
             updatePreviewIcons(apps, force || !reindexed.isEmpty() || coverageUpdates > 0);
@@ -281,7 +297,24 @@ public final class PackRepository {
         }
     }
 
+    private void trackUpdate(IPObj pack, PackSnapshot previous, InstalledApps apps,
+                             AppFilter filter, Set<String> personal) {
+        // A failed parse must not look like every icon disappeared.
+        if (filter == AppFilter.EMPTY) return;
+        PackSnapshot current = UpdateInsights.snapshot(pack, apps, filter);
+        PackUpdate change = UpdateInsights.compare(previous, current, personal);
+        if (change != null) {
+            change.packName = pack.getIconName();
+            change.time = pack.getInstallTime();
+        }
+        historyDao.saveScan(current, change);
+        if (change != null && (change.gainedCount() > 0 || change.lostCount() > 0)) {
+            UpdateNotification.show(context, change);
+        }
+    }
+
     private void removePack(String pkg) {
+        historyDao.removeSnapshot(pkg);
         IPObj pack = packDao.getByIconPkg(pkg);
         if (pack == null) {
             return;

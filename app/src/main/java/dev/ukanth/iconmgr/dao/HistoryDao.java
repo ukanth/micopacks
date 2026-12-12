@@ -37,4 +37,31 @@ public interface HistoryDao {
     /** keep the log bounded */
     @Query("DELETE FROM ApplyEvent WHERE id NOT IN (SELECT id FROM ApplyEvent ORDER BY time DESC LIMIT :keep)")
     void trimApplies(int keep);
+
+    @Query("SELECT * FROM PackSnapshot")
+    List<PackSnapshot> snapshots();
+
+    @Query("DELETE FROM PackSnapshot WHERE packPkg = :pkg")
+    void removeSnapshot(String pkg);
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    void saveSnapshot(PackSnapshot snapshot);
+
+    @Insert
+    void insertUpdate(PackUpdate update);
+
+    @Query("SELECT * FROM PackUpdate ORDER BY id DESC LIMIT 50")
+    LiveData<List<PackUpdate>> observeUpdates();
+
+    @Query("DELETE FROM PackUpdate WHERE id NOT IN (SELECT id FROM PackUpdate ORDER BY id DESC LIMIT 100)")
+    void trimUpdates();
+
+    @androidx.room.Transaction
+    default void saveScan(PackSnapshot snapshot, PackUpdate update) {
+        saveSnapshot(snapshot);
+        if (update != null) {
+            insertUpdate(update);
+            trimUpdates();
+        }
+    }
 }

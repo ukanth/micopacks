@@ -25,6 +25,9 @@ import dev.ukanth.iconmgr.App;
 import dev.ukanth.iconmgr.R;
 import dev.ukanth.iconmgr.dao.ApplyEvent;
 import dev.ukanth.iconmgr.dao.History;
+import dev.ukanth.iconmgr.dao.PackUpdate;
+import dev.ukanth.iconmgr.iconpack.InstalledApps;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import dev.ukanth.iconmgr.detail.PackDetailActivity;
 import dev.ukanth.iconmgr.util.LauncherHelper;
 import dev.ukanth.iconmgr.util.TimeText;
@@ -37,6 +40,7 @@ public class HistoryFragment extends Fragment {
     private final HistoryAdapter adapter = new HistoryAdapter();
     private List<ApplyEvent> applies = new ArrayList<>();
     private List<History> uninstalled = new ArrayList<>();
+    private List<PackUpdate> updates = new ArrayList<>();
     private TextView empty;
 
     @Nullable
@@ -53,6 +57,10 @@ public class HistoryFragment extends Fragment {
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);
 
+        App.getInstance().getHistoryDao().observeUpdates().observe(getViewLifecycleOwner(), events -> {
+            updates = events;
+            rebuild();
+        });
         LiveData<List<ApplyEvent>> appliesData = App.getInstance().getHistoryDao().observeApplies(50);
         appliesData.observe(getViewLifecycleOwner(), events -> {
             applies = events != null ? events : new ArrayList<>();
@@ -66,6 +74,10 @@ public class HistoryFragment extends Fragment {
 
     private void rebuild() {
         List<Object> rows = new ArrayList<>();
+        if (!updates.isEmpty()) {
+            rows.add(getString(R.string.pack_updates));
+            rows.addAll(updates);
+        }
         if (!applies.isEmpty()) {
             rows.add(getString(R.string.history_applied));
             rows.addAll(applies);
@@ -85,6 +97,56 @@ public class HistoryFragment extends Fragment {
         } catch (PackageManager.NameNotFoundException e) {
             return false;
         }
+    }
+
+    private void showUpdate(PackUpdate event) {
+        StringBuilder message = new StringBuilder();
+        if (event.compared == 0) {
+            message.append(getString(R.string.update_no_common));
+        } else {
+            message.append(getString(R.string.update_coverage, event.compared,
+                    InstalledApps.coveragePercent(event.compared, event.compared - event.before),
+                    InstalledApps.coveragePercent(event.compared, event.compared - event.after)));
+            if (event.gained.isEmpty() && event.lost.isEmpty()) {
+                message.append("\n").append(getString(R.string.update_unchanged));
+            }
+        }
+        message.append("\n").append(getString(R.string.update_delta, event.iconDelta));
+        if (event.personalCount > 0) {
+            message.append("\n\n").append(getString(R.string.update_personal, event.personalCount));
+        }
+        appendApps(message, R.string.update_gained, event.gained);
+        appendApps(message, R.string.update_lost, event.lost);
+        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.update_title, event.packName))
+                .setMessage(message).setPositiveButton(android.R.string.ok, null);
+        if (isInstalled(requireContext(), event.packPkg)) {
+            dialog.setNeutralButton(R.string.update_view_pack, (d, i) ->
+                    startActivity(PackDetailActivity.intent(requireContext(), event.packPkg)));
+        }
+        dialog.show();
+    }
+
+    private void appendApps(StringBuilder message, int heading, String components) {
+        if (components.isEmpty()) return;
+        message.append("\n\n").append(getString(heading));
+        PackageManager pm = requireContext().getPackageManager();
+        List<String> labels = new ArrayList<>();
+        for (String entry : components.split("\n")) {
+            boolean personal = entry.startsWith("*");
+            String component = personal ? entry.substring(1) : entry;
+            String pkg = component.substring(0, component.indexOf('/'));
+            String label = pkg;
+            try {
+                label = pm.getActivityInfo(android.content.ComponentName.unflattenFromString(component), 0)
+                        .loadLabel(pm).toString();
+            } catch (PackageManager.NameNotFoundException ignored) {
+                // Keep historical changes readable after the app is removed.
+            }
+            labels.add((personal ? "★ " : "• ") + label);
+        }
+        java.util.Collections.sort(labels, String.CASE_INSENSITIVE_ORDER);
+        for (String label : labels) message.append("\n").append(label);
     }
 
     private void openPlayStore(String pkg) {
@@ -130,7 +192,14 @@ public class HistoryFragment extends Fragment {
             TextView title = holder.itemView.findViewById(R.id.row_title);
             TextView detail = holder.itemView.findViewById(R.id.row_detail);
             final String pkg;
-            if (row instanceof ApplyEvent) {
+            if (row instanceof PackUpdate) {
+                PackUpdate event = (PackUpdate) row;
+                pkg = event.packPkg;
+                title.setText(event.packName);
+                String summary = getString(R.string.update_summary, event.gainedCount(), event.lostCount());
+                if (event.personalCount > 0) summary += "\n" + getString(R.string.update_personal, event.personalCount);
+                detail.setText(summary + " · " + TimeText.relative(ctx, event.time));
+            } else if (row instanceof ApplyEvent) {
                 ApplyEvent event = (ApplyEvent) row;
                 pkg = event.packPkg;
                 title.setText(event.packName);
@@ -157,7 +226,9 @@ public class HistoryFragment extends Fragment {
                             com.google.android.material.R.attr.colorOnSurfaceVariant)));
             icon.setAlpha(installed ? 1f : 0.6f);
             holder.itemView.setOnClickListener(v -> {
-                if (isInstalled(ctx, pkg)) {
+                if (row instanceof PackUpdate) {
+                    showUpdate((PackUpdate) row);
+                } else if (isInstalled(ctx, pkg)) {
                     startActivity(PackDetailActivity.intent(ctx, pkg));
                 } else {
                     openPlayStore(pkg);

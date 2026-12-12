@@ -172,7 +172,7 @@
     <string name="history_applied">Applied</string>
     <string name="history_uninstalled">Uninstalled packs</string>
     <string name="history_uninstalled_detail">Removed %1$s · tap to find it on Play Store</string>
-    <string name="history_empty">Packs you apply from Micopacks will be listed here.</string>
+    <string name="history_empty">Packs you apply, update or uninstall will appear here.</string>
     <string name="saved_empty">Icons you favourite in a pack or in icon search appear here.</string>
     <string name="icons_hint">Search icons in all your packs</string>
     <string name="icons_empty">Type an app or icon name to search %1$d packs.</string>
@@ -263,4 +263,18 @@
     <string name="compare_filter_missing">Missing from at least one pack</string>
     <string name="compare_filter_diff">Covered by some packs but missing from others</string>
     <string name="compare_showing">Showing %1$d of %2$d apps</string>
+    <string name="pack_updates">Pack updates</string>
+    <string name="update_title">%1$s updated</string>
+    <string name="notify_updates">Notify me about coverage changes</string>
+    <string name="notify_updates_description">Only when a pack update adds or removes support for installed apps</string>
+    <string name="update_summary">Newly covered (%1$d) · Lost coverage (%2$d)</string>
+    <string name="update_personal">★ My Apps (%1$d)</string>
+    <string name="update_coverage">Coverage across %1$d apps present in both scans
+%2$d%% → %3$d%%</string>
+    <string name="update_delta">Change in total icon count · %1$+d</string>
+    <string name="update_unchanged">No change in app coverage</string>
+    <string name="update_no_common">No apps in common between scans</string>
+    <string name="update_gained">Newly covered</string>
+    <string name="update_lost">Lost coverage</string>
+    <string name="update_view_pack">View pack</string>
 </resources>

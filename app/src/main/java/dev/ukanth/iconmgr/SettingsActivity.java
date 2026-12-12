@@ -94,7 +94,7 @@ public class SettingsActivity extends AppCompatActivity {
                 MainActivity.setReloadTheme(true);
                 requireActivity().recreate();
             }
-            if (key.equals(NOTIFY) && sharedPreferences.getBoolean(NOTIFY, false)
+            if ((key.equals(NOTIFY) || key.equals(Prefs.NOTIFY_UPDATES)) && sharedPreferences.getBoolean(key, false)
                     && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                     && requireActivity().checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 requireActivity().requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
