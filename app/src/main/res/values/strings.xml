@@ -277,4 +277,23 @@
     <string name="update_gained">Newly covered</string>
     <string name="update_lost">Lost coverage</string>
     <string name="update_view_pack">View pack</string>
+    <string name="home_preview">Home preview</string>
+    <string name="preview_swipe">%1$d of %2$d · Swipe to change packs</string>
+    <string name="preview_wallpaper">Wallpaper</string>
+    <string name="preview_layout">Layout</string>
+    <string name="preview_columns">Columns · %1$d</string>
+    <string name="preview_rows">Rows · %1$d</string>
+    <string name="preview_size">Icon size · %1$d%%</string>
+    <string name="preview_labels">Show app labels</string>
+    <string name="preview_apps">Choose apps</string>
+    <string name="preview_dock">Edit dock</string>
+    <string name="preview_default">Use defaults</string>
+    <string name="preview_limit">Choose up to %1$d apps</string>
+    <string name="preview_dark">Twilight</string>
+    <string name="preview_light">Daylight</string>
+    <string name="preview_photo">Choose image…</string>
+    <string name="preview_failed">Could not open this image. Try another wallpaper.</string>
+    <string name="preview_info">Preview only. Missing icons use the original app artwork. Apply sends just the icon pack to your launcher.</string>
+    <string name="preview_extra">Showing %1$d of %2$d selected apps</string>
+    <string name="preview_original">%1$s · Original icon</string>
 </resources>

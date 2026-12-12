@@ -91,6 +91,11 @@
             </intent-filter>
         </receiver>-->
         <activity
+            android:name=".preview.PreviewActivity"
+            android:exported="false"
+            android:label="@string/home_preview" />
+
+        <activity
             android:name=".compare.CompareActivity"
             android:exported="false"
             android:label="@string/compare_packs"

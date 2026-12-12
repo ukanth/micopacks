@@ -93,6 +93,9 @@ public class PackDetailActivity extends AppCompatActivity {
         grid = findViewById(R.id.grid);
         progress = findViewById(R.id.progress);
         empty = findViewById(R.id.empty);
+        findViewById(R.id.home_preview).setOnClickListener(v ->
+                startActivity(new Intent(this, dev.ukanth.iconmgr.preview.PreviewActivity.class)
+                        .putExtra("pack", packageName)));
         applyButton = findViewById(R.id.apply);
 
         boolean landscape = getResources().getConfiguration().orientation

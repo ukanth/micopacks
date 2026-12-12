@@ -139,7 +139,7 @@
             android:visibility="gone" />
     </FrameLayout>
 
-    <FrameLayout
+    <LinearLayout
         android:id="@+id/apply_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -151,10 +151,24 @@
         android:paddingBottom="12dp">
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/home_preview"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/home_preview" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/apply"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:layout_height="56dp"
             android:text="@string/apply"
             app:icon="@drawable/ic_apply" />
-    </FrameLayout>
+    </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
