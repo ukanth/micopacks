@@ -39,6 +39,7 @@ import dev.ukanth.iconmgr.MainActivity;
 import dev.ukanth.iconmgr.MainViewModel;
 import dev.ukanth.iconmgr.Prefs;
 import dev.ukanth.iconmgr.R;
+import dev.ukanth.iconmgr.compare.ComparePicker;
 import dev.ukanth.iconmgr.dao.ApplyEvent;
 import dev.ukanth.iconmgr.dao.IPObj;
 import dev.ukanth.iconmgr.data.PackListFilter;
@@ -102,6 +103,9 @@ public class PacksFragment extends Fragment implements PackRowAdapter.Listener, 
             int id = item.getItemId();
             if (id == R.id.action_random) {
                 shuffle();
+                return true;
+            } else if (id == R.id.compare_packs) {
+                ComparePicker.show(PacksFragment.this, viewModel.getAllPacks().getValue());
                 return true;
             } else if (id == R.id.force) {
                 // recomputes every pack's stats in the background; favourites are kept

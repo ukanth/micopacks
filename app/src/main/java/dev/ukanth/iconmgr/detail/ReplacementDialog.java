@@ -35,7 +35,7 @@ public class ReplacementDialog extends BottomSheetDialogFragment {
         super(R.layout.sheet_replacements);
     }
 
-    static ReplacementDialog create(IconItem app, String source, String subtitle, Bitmap preview) {
+    public static ReplacementDialog create(IconItem app, String source, String subtitle, Bitmap preview) {
         ReplacementDialog dialog = new ReplacementDialog();
         Bundle args = new Bundle();
         args.putString("component", app.component);

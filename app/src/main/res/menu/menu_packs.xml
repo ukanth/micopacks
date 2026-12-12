@@ -18,6 +18,10 @@
         app:showAsAction="always|collapseActionView" />
 
     <item
+        android:id="@+id/compare_packs"
+        android:title="@string/compare_packs" />
+
+    <item
         android:id="@+id/menu_show"
         android:title="@string/menu_show">
         <menu>

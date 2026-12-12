@@ -91,6 +91,12 @@
             </intent-filter>
         </receiver>-->
         <activity
+            android:name=".compare.CompareActivity"
+            android:exported="false"
+            android:label="@string/compare_packs"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
             android:name=".detail.PackDetailActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />

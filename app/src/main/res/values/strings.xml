@@ -245,4 +245,22 @@
     <string name="replacement_stock">Tap an icon to save or favourite it. To use it on your home screen, choose a launcher with individual icon editing.</string>
     <string name="replacement_nova">Save the icon, then long-press the app in Nova, choose Edit, tap its icon and select the saved image.</string>
     <string name="replacement_help">Save the icon, then long-press the app on your home screen. If your launcher supports editing icons, select the saved image.</string>
+    <string name="compare_packs">Compare packs</string>
+    <string name="compare_choose">Choose 2 or 3 packs</string>
+    <string name="compare_start">Compare</string>
+    <string name="compare_need">Install at least two icon packs to compare them.</string>
+    <string name="compare_limit">You can compare up to three packs.</string>
+    <string name="compare_all">All apps</string>
+    <string name="compare_different">Differences</string>
+    <string name="compare_coverage">Coverage</string>
+    <string name="compare_percent">%1$d%%</string>
+    <string name="compare_fraction">%1$d/%2$d</string>
+    <string name="compare_apps">Apps (%1$d)</string>
+    <string name="compare_empty">No apps match these filters.</string>
+    <string name="compare_error">A selected pack is unavailable. Choose packs again.</string>
+    <string name="compare_missing">%1$s · %2$s · Missing</string>
+    <string name="compare_label">%1$s · %2$s</string>
+    <string name="compare_filter_missing">Missing from at least one pack</string>
+    <string name="compare_filter_diff">Covered by some packs but missing from others</string>
+    <string name="compare_showing">Showing %1$d of %2$d apps</string>
 </resources>
