@@ -8,6 +8,7 @@ import androidx.room.PrimaryKey;
  * One "apply pack to launcher" action started from Micopacks (launchers don't report the active
  * pack, so this is the only record of what is applied).
  */
+@androidx.annotation.Keep
 @Entity(tableName = "ApplyEvent", indices = {@Index("time")})
 public class ApplyEvent {
 

@@ -3,6 +3,7 @@ package dev.ukanth.iconmgr.dao;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
+@androidx.annotation.Keep
 @Entity
 public class PackUpdate {
     @PrimaryKey(autoGenerate = true) public long id;

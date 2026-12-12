@@ -91,6 +91,11 @@
             </intent-filter>
         </receiver>-->
         <activity
+            android:name=".backup.BackupActivity"
+            android:exported="false"
+            android:label="@string/backup_title" />
+
+        <activity
             android:name=".preview.PreviewActivity"
             android:exported="false"
             android:label="@string/home_preview" />

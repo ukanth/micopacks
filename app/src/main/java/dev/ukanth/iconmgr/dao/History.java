@@ -13,6 +13,7 @@ import androidx.room.PrimaryKey;
  */
 
 
+@androidx.annotation.Keep
 @Entity(tableName = "History",indices = {
         @Index(value = {"iconPkg", "iconType", "iconName"}, unique = true)
 })

@@ -210,6 +210,7 @@ public final class PackRepository {
                     trackUpdate(pack, snapshots.get(pkg), apps, AppFilterCache.get(context, pkg), personal);
                 }
             }
+            dev.ukanth.iconmgr.backup.BackupStore.retryPending();
             updatePreviewIcons(apps, force || !reindexed.isEmpty() || coverageUpdates > 0);
             Log.i(TAG, "sync force=" + force + " packs=" + installedPacks.size() + " reindexed=" + reindexed.size()
                     + " coverage=" + coverageUpdates + " in " + (System.currentTimeMillis() - start) + "ms");

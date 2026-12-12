@@ -50,10 +50,10 @@ public interface HistoryDao {
     @Insert
     void insertUpdate(PackUpdate update);
 
-    @Query("SELECT * FROM PackUpdate ORDER BY id DESC LIMIT 50")
+    @Query("SELECT * FROM PackUpdate ORDER BY time DESC, id DESC LIMIT 50")
     LiveData<List<PackUpdate>> observeUpdates();
 
-    @Query("DELETE FROM PackUpdate WHERE id NOT IN (SELECT id FROM PackUpdate ORDER BY id DESC LIMIT 100)")
+    @Query("DELETE FROM PackUpdate WHERE id NOT IN (SELECT id FROM PackUpdate ORDER BY time DESC, id DESC LIMIT 100)")
     void trimUpdates();
 
     @androidx.room.Transaction
@@ -64,4 +64,16 @@ public interface HistoryDao {
             trimUpdates();
         }
     }
+
+    @Query("SELECT * FROM PackUpdate ORDER BY time DESC LIMIT 100")
+    List<PackUpdate> recentUpdates();
+
+    @Query("DELETE FROM PackUpdate")
+    void clearUpdates();
+
+    @Query("DELETE FROM ApplyEvent")
+    void clearApplies();
+
+    @Query("DELETE FROM History")
+    void clearUninstalled();
 }

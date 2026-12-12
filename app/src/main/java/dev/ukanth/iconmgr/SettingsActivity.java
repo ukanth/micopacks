@@ -62,6 +62,12 @@ public class SettingsActivity extends AppCompatActivity {
             // make sure the migrated theme value is stored before the list shows it
             Prefs.themeMode();
             setPreferencesFromResource(R.xml.pref_general, rootKey);
+            Preference backup = findPreference("backup_restore");
+            backup.setOnPreferenceClickListener(pref -> {
+                startActivity(new android.content.Intent(requireContext(),
+                        dev.ukanth.iconmgr.backup.BackupActivity.class));
+                return true;
+            });
             Preference dynamic = findPreference(DYNAMIC_COLOR);
             if (dynamic != null) {
                 dynamic.setVisible(DynamicColors.isDynamicColorAvailable());

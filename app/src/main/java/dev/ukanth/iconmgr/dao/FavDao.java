@@ -43,5 +43,16 @@ public interface FavDao {
 
     @Query("SELECT * FROM Favorite ORDER BY iconName, Icontitle")
     androidx.lifecycle.LiveData<List<Favorite>> observeAll();
-}
 
+    @Query("DELETE FROM Favorite")
+    void clearFavorites();
+
+    @Query("SELECT iconPkg, iconName, Icontitle FROM Favorite")
+    List<Reference> references();
+
+    class Reference {
+        public String iconPkg;
+        public String iconName;
+        public String Icontitle;
+    }
+}
